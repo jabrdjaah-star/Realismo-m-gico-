@@ -966,6 +966,10 @@ const isActive  = o => !isClosed(o);
 
 // ── MENÚ ──────────────────────────────────────────────────────────────────────
 const MENU = [
+  { id:"promociones", name:"Promociones", icon:"🔥", note:"Promos del día", items:[
+    { id:100, name:"2 Novias de Sucre Gratinadas", price:25000, desc:"Dos Novia de Sucre gratinadas: papas, cerdo, pollo, queso, lechuga, ripio y salsas" },
+    { id:101, name:"2 Mojaneras",                  price:15000, desc:"Dos Mojaneras: papas a la francesa, salchicha, ripio, queso, lechuga y salsas" },
+  ]},
   { id:"hamburguesas", name:"Hamburguesas", icon:"🍔", items:[
     { id:1,  name:"Zenú",              price:10000, desc:"Carne, lechuga, queso, cebolla, tomate y salsas" },
     { id:2,  name:"La Niña America",   price:15000, desc:"Lomito de cerdo y pollo, queso, cebolla, tomate, lechuga y salsas" },
@@ -988,8 +992,8 @@ const MENU = [
     { id:33, name:"Ayacucho (Ent.)",    price:20000, desc:"Pechuga o cerdo, arroz con coco, patacón, ensalada y salsas" },
     { id:34, name:"Santa Lucía (Por.)", price:15000, desc:"Pechuga, carne o cerdo al gratín, arroz con coco, patacón, ensalada y salsas" },
     { id:35, name:"Santa Lucía (Ent.)", price:22000, desc:"Pechuga, carne o cerdo al gratín, arroz con coco, patacón, ensalada y salsas" },
-    { id:36, name:"Zulia (Por.)",       price:12000, desc:"Punta gorda, arroz con coco, patacón, ensalada y salsas" },
-    { id:37, name:"Zulia (Ent.)",       price:22000, desc:"Punta gorda, arroz con coco, patacón, ensalada y salsas" },
+    { id:36, name:"Zulia (Por.)",       price:15000, desc:"Punta gorda, arroz con coco, patacón, ensalada y salsas" },
+    { id:37, name:"Zulia (Ent.)",       price:25000, desc:"Punta gorda, arroz con coco, patacón, ensalada y salsas" },
     { id:38, name:"Albarrada (Por.)",   price:13000, desc:"Sobre barriga, arroz con coco, patacón, ensalada y salsas" },
     { id:39, name:"Albarrada (Ent.)",   price:25000, desc:"Sobre barriga, arroz con coco, patacón, ensalada y salsas" },
     { id:40, name:"7 de Marzo (Por.)",  price:15000, desc:"Costilla de cerdo en salsa BBQ, arroz con coco, patacón, ensalada y salsas" },
@@ -2748,6 +2752,20 @@ const MENU_TO_INGR = {
   97: {id:'b8'}, // Jugo Hit
 };
 
+// Promociones: combos formados por varios platos
+const PROMO_COMBOS = {
+  100: [{id:'s3', variante:'Gratín'},   {id:'s3', variante:'Gratín'}],
+  101: [{id:'s1', variante:'Costeño'}, {id:'s1', variante:'Costeño'}],
+};
+function ingredientesPlato(id, variante){
+  const base = JSON.parse(JSON.stringify(INGREDIENTES_PLATOS[id]||[]));
+  if(variante==='Gratín'||variante==='Gratin'){
+    const q = base.find(i=>i.n==='Queso mozzarella');
+    if(q) q.q+=30; else base.push({n:'Queso mozzarella',q:50,u:'g'});
+  }
+  return base;
+}
+
 // Ingredientes por plato (igual que la app de inventario)
 const INGREDIENTES_PLATOS = {
   h1: [{n:'Carne Zenú',q:1,u:'un'},{n:'Pan de hamburguesa',q:1,u:'un'},{n:'Queso mozzarella',q:30,u:'g'}],
@@ -2856,6 +2874,12 @@ function getIngredientesDeItem(itemId){
     }
   }
 
+  const combo = PROMO_COMBOS[baseId];
+  if(combo){
+    let all = [];
+    combo.forEach(c => { all = all.concat(ingredientesPlato(c.id, c.variante)); });
+    return all;
+  }
   const map=MENU_TO_INGR[baseId]; if(!map) return [];
   let base=JSON.parse(JSON.stringify(INGREDIENTES_PLATOS[map.id]||[]));
 
