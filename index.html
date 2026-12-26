@@ -23,11 +23,6 @@
   try { db.goOnline(); } catch(e) {}
   // Persiste escrituras pendientes en disco → sobreviven a un refresh/cierre
   try { db.setPersistenceEnabled(true); } catch(e) {}
-  db.ref('.info/connected').on('value', snap => {
-    const online = snap.val();
-    const el = document.getElementById('conn-status');
-    if(el){ el.textContent = online ? '● En línea' : '● Sin conexión'; el.style.color = online ? '#2ecc71':'#e74c3c'; }
-  });
   const auth = firebase.auth();
 </script>
 <style>
@@ -41,7 +36,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .header-title{color:#fff;font-weight:700;font-size:1.1rem;margin-left:10px;}
 
 #tabs{display:flex;background:#1a3a5c;overflow-x:auto;position:sticky;top:57px;z-index:49;gap:3px;padding:4px 6px;}
-.tab{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px 6px;font-size:.62rem;font-weight:800;color:rgba(255,255,255,.65);cursor:pointer;letter-spacing:.4px;position:relative;white-space:nowrap;border-radius:7px;border:none;transition:all .15s;background:transparent;}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px 6px;font-size:.72rem;font-weight:800;color:rgba(255,255,255,.65);cursor:pointer;letter-spacing:.4px;position:relative;white-space:nowrap;border-radius:7px;border:none;transition:all .15s;background:transparent;}
 .tab.active{color:#1a3a5c;background:#e8f4fd;border-radius:7px;}
 .tab-badge{position:absolute;top:3px;right:5px;background:#e74c3c;color:#fff;border-radius:50%;width:15px;height:15px;font-size:.58rem;display:flex;align-items:center;justify-content:center;font-weight:800;}
 
@@ -58,7 +53,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .order-card-top{display:flex;align-items:flex-start;padding:12px 14px 6px;cursor:pointer;}
 .order-card-title{font-weight:800;font-size:1rem;color:#f0c040;}
 .order-card-sub{font-size:.72rem;color:rgba(240,192,64,.7);margin-top:1px;}
-.chip{border-radius:4px;padding:1px 7px;font-size:.62rem;font-weight:800;letter-spacing:.8px;}
+.chip{border-radius:4px;padding:1px 7px;font-size:.72rem;font-weight:800;letter-spacing:.8px;}
 .order-items{padding:0 14px 8px;}
 .order-item-row{display:flex;justify-content:space-between;font-size:.86rem;color:#f0c040;padding:2px 0;}
 .order-item-note{font-size:.72rem;color:#e67e00;margin-bottom:2px;padding-left:2px;}
@@ -89,20 +84,20 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .hist-order-num{font-weight:800;font-size:.9rem;color:#fff;}
 .hist-order-meta{font-size:.7rem;color:rgba(255,255,255,.7);}
 .hist-order-total{font-family:'Bebas Neue';font-size:1.1rem;letter-spacing:1px;}
-.pay-badge{border-radius:6px;padding:2px 8px;font-size:.65rem;font-weight:800;letter-spacing:.5px;}
+.pay-badge{border-radius:6px;padding:2px 8px;font-size:.72rem;font-weight:800;letter-spacing:.5px;}
 .hist-order-body{padding:10px 14px;display:none;background:rgba(255,255,255,.12);}
 .hist-order-body.open{display:block;}
 .hist-item-row{display:flex;justify-content:space-between;font-size:.84rem;color:rgba(255,255,255,.85);padding:3px 0;border-bottom:1px solid rgba(255,255,255,.12);}
 /* resumen */
 .resumen-item{background:linear-gradient(135deg,#1a3a5c,#2c6e9e);border-radius:8px;margin-bottom:6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 10px rgba(41,128,185,.3);}
 .resumen-item-name{font-weight:700;font-size:.88rem;color:#fff;}
-.resumen-item-cat{font-size:.68rem;color:rgba(255,255,255,.65);margin-top:1px;}
+.resumen-item-cat{font-size:.72rem;color:rgba(255,255,255,.65);margin-top:1px;}
 .resumen-qty{font-family:'Bebas Neue';font-size:1.4rem;color:#fff;letter-spacing:1px;margin-right:8px;}
 .resumen-total{font-size:.78rem;color:#27ae60;font-weight:700;}
 .stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
 .stat-box{background:linear-gradient(135deg,#1a3a5c,#2980b9);border-radius:10px;padding:12px;text-align:center;box-shadow:0 4px 14px rgba(41,128,185,.3);}
 .stat-num{font-family:'Bebas Neue';font-size:1.8rem;letter-spacing:1px;color:#fff;}
-.stat-lbl{font-size:.68rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.8px;margin-top:2px;}
+.stat-lbl{font-size:.72rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.8px;margin-top:2px;}
 
 /* ── EDITOR ── */
 #editor{display:none;position:fixed;inset:0;background:linear-gradient(160deg,#1e5799 0%,#2980b9 100%);z-index:200;flex-direction:column;overflow:hidden;}
@@ -124,10 +119,8 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .order-tab-qty-num{font-weight:900;font-size:.95rem;min-width:18px;text-align:center;}
 .order-tab-total{background:#f8f9ff;border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-top:4px;border-top:2px solid #eee;}
 /* ── FINANZAS ─────────────────────────────────────────────────────────────── */
-.fin-wrap{padding:12px;}
 .fin-periodo{background:linear-gradient(135deg,#e8f4fd,#f0f8ff);border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(41,128,185,.12);}
 .fin-periodo select{flex:1;border:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:.9rem;color:#333;background:transparent;outline:none;}
-.fin-card{border-radius:14px;padding:16px;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,.1);}
 .fin-card-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
 .fin-card-icon{font-size:1.4rem;}
 .fin-card-title{font-weight:900;font-size:.9rem;color:rgba(255,255,255,.85);letter-spacing:.3px;}
@@ -136,12 +129,8 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .fin-breakdown{margin-top:10px;border-top:1px solid #f0f0f0;padding-top:10px;display:flex;flex-direction:column;gap:5px;}
 .fin-row{display:flex;justify-content:space-between;font-size:.78rem;color:rgba(255,255,255,.75);}
 .fin-row span:last-child{font-weight:800;}
-.fin-balance{background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;border-radius:14px;padding:18px;margin-bottom:10px;box-shadow:0 4px 15px rgba(0,0,0,.2);}
 .fin-balance-title{font-size:.78rem;font-weight:800;color:#aaa;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
 .fin-balance-num{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:2px;}
-.fin-deudor-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f5f5f5;}
-.fin-deudor-row:last-child{border-bottom:none;}
-.fin-deudor-name{font-weight:800;font-size:.83rem;color:rgba(255,255,255,.9);}
 .fin-deudor-must{font-size:.72rem;color:rgba(255,200,200,.9);font-weight:700;}
 .cat-note-bar{padding:6px 14px;background:linear-gradient(90deg,#b8860b,#f0c040);font-size:.72rem;color:#1a1a00;font-weight:900;border-bottom:none;flex-shrink:0;display:none;letter-spacing:.3px;}
 .items-grid{flex:1;overflow-y:auto;padding:10px 10px 90px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;align-content:start;}
@@ -150,7 +139,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .item-tile.in-order{background:linear-gradient(160deg,#5c1a1a,#c0392b);border-color:#e74c3c;box-shadow:0 3px 12px rgba(192,57,43,.4);}
 .item-tile-icon{font-size:2rem;margin-bottom:6px;display:block;}
 .item-tile-name{font-size:.8rem;font-weight:800;color:#f0c040;line-height:1.2;margin-bottom:5px;}
-.item-tile-desc{font-size:.6rem;color:rgba(255,255,255,.6);line-height:1.3;margin-bottom:4px;}
+.item-tile-desc{font-size:.72rem;color:rgba(255,255,255,.6);line-height:1.3;margin-bottom:4px;}
 .item-tile-price{font-family:'Bebas Neue';font-size:1.1rem;color:#7ecfff;letter-spacing:1px;display:inline-block;background:rgba(0,0,0,.2);border-radius:6px;padding:1px 8px;margin-top:2px;}
 .item-badge{position:absolute;top:6px;right:6px;background:#e74c3c;color:#fff;border-radius:50%;width:20px;height:20px;font-size:.7rem;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3);}
 
@@ -202,7 +191,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .kitchen-card.ready .kitchen-card-header{background:#fef3cd;}
 .kitchen-card-title{font-family:'Bebas Neue';font-size:1.15rem;letter-spacing:2px;color:#fff;}
 .kitchen-card.ready .kitchen-card-title{color:#f39c12;}
-.kitchen-card-time{font-size:.68rem;color:rgba(255,255,255,.8);align-self:center;}
+.kitchen-card-time{font-size:.72rem;color:rgba(255,255,255,.8);align-self:center;}
 .kitchen-card-body{padding:10px 12px;background:rgba(0,0,0,.1);}
 .kitchen-item-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:.85rem;color:#f0c040;}
 .kitchen-item-note{font-size:.72rem;color:#e67e00;margin-top:1px;}
@@ -333,7 +322,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .costo-stat-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
 .costo-stat-box{background:linear-gradient(135deg,#1a3a5c,#2980b9);border-radius:10px;padding:12px;text-align:center;box-shadow:0 4px 14px rgba(41,128,185,.3);}
 .costo-stat-num{font-family:'Bebas Neue';font-size:1.6rem;letter-spacing:1px;color:#fff;}
-.costo-stat-lbl{font-size:.65rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.8px;margin-top:2px;}
+.costo-stat-lbl{font-size:.72rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.8px;margin-top:2px;}
 .ingr-costo-card{background:linear-gradient(135deg,#1e3a5c,#2c5f8a);border-radius:10px;margin-bottom:8px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.2);}
 .ingr-costo-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
 .ingr-costo-name{font-weight:800;font-size:.88rem;color:#f0c040;}
@@ -343,7 +332,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .ingr-costo-sub{display:flex;justify-content:space-between;margin-top:5px;font-size:.7rem;color:rgba(255,255,255,.6);}
 .plato-costo-row{background:linear-gradient(135deg,#1e3a5c,#2c5f8a);border-radius:10px;margin-bottom:6px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,.05);}
 .plato-costo-name{font-weight:700;font-size:.86rem;color:#f0c040;}
-.plato-costo-meta{font-size:.68rem;color:#aaa;margin-top:2px;}
+.plato-costo-meta{font-size:.72rem;color:#aaa;margin-top:2px;}
 .plato-costo-val{font-family:'Bebas Neue';font-size:1rem;color:#e74c3c;letter-spacing:1px;}
 .costos-section-title{font-size:.72rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#aaa;margin:14px 0 8px;}
 .precio-ingr-input{width:70px;border:1.5px solid #ddd;border-radius:7px;padding:5px 8px;font-size:.82rem;font-family:'Nunito',sans-serif;text-align:right;color:#333;outline:none;}
@@ -385,14 +374,14 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .prest-summary-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
 .prest-stat-box{background:linear-gradient(135deg,#1a3a5c,#2980b9);border-radius:10px;padding:12px;text-align:center;box-shadow:0 4px 14px rgba(41,128,185,.3);}
 .prest-stat-num{font-family:'Bebas Neue';font-size:1.6rem;letter-spacing:1px;color:#fff;}
-.prest-stat-lbl{font-size:.65rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.8px;margin-top:2px;}
+.prest-stat-lbl{font-size:.72rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.8px;margin-top:2px;}
 .prest-card{background:linear-gradient(135deg,#1e3a5c,#2c5f8a);border-radius:10px;margin-bottom:10px;overflow:hidden;box-shadow:0 2px 8px rgba(231,76,60,.1);border-left:4px solid #e74c3c;}
 .prest-card.saldado{border-left-color:#27ae60;opacity:.7;}
 .prest-header{padding:12px 14px 8px;cursor:pointer;display:flex;align-items:flex-start;justify-content:space-between;}
 .prest-nombre{font-weight:800;font-size:1rem;color:#f0c040;}
 .prest-meta{font-size:.7rem;color:rgba(255,255,255,.6);margin-top:2px;}
 .prest-deuda-col{text-align:right;}
-.prest-deuda-original{font-size:.68rem;color:#aaa;text-decoration:line-through;}
+.prest-deuda-original{font-size:.72rem;color:#aaa;text-decoration:line-through;}
 .prest-deuda-pendiente{font-family:'Bebas Neue';font-size:1.3rem;letter-spacing:1px;}
 .prest-progress-wrap{height:5px;background:#f0f0f0;margin:0 14px 8px;border-radius:4px;overflow:hidden;}
 .prest-progress-bar{height:5px;border-radius:4px;background:linear-gradient(90deg,#27ae60,#2ecc71);transition:width .4s;}
@@ -406,7 +395,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .btn-prest-total{background:#27ae60;color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:800;font-size:.78rem;cursor:pointer;font-family:'Nunito',sans-serif;}
 .btn-prest-del{background:#f0f0f0;color:#c0392b;border:none;border-radius:7px;padding:7px 10px;font-weight:800;font-size:.78rem;cursor:pointer;font-family:'Nunito',sans-serif;}
 .btn-prest-abono:active,.btn-prest-total:active,.btn-prest-del:active{transform:scale(.92);}
-.prest-saldado-badge{background:#27ae601a;color:#27ae60;border-radius:6px;padding:2px 8px;font-size:.68rem;font-weight:800;letter-spacing:.5px;}
+.prest-saldado-badge{background:#27ae601a;color:#27ae60;border-radius:6px;padding:2px 8px;font-size:.72rem;font-weight:800;letter-spacing:.5px;}
 .btn-add-prest{width:100%;background:#e74c3c;border:none;border-radius:10px;padding:13px;color:#fff;font-weight:800;font-size:.9rem;cursor:pointer;font-family:'Nunito',sans-serif;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px;}
 .btn-add-prest:active{transform:scale(.97);}
 
@@ -442,7 +431,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .role-btn-icon{font-size:1.8rem;flex-shrink:0;}
 .role-btn-title{font-weight:800;font-size:1rem;color:#fff;}
 .role-btn-sub{font-size:.72rem;color:rgba(255,255,255,.6);margin-top:2px;}
-.role-badge{font-size:.62rem;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:.5px;}
+.role-badge{font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:.5px;}
 
 /* ── MODAL PERSONALIZACIÓN ÍTEM ── */
 #item-custom-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:500;align-items:flex-end;justify-content:center;}
@@ -453,13 +442,13 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .item-custom-orig{font-size:.75rem;color:#aaa;margin-bottom:14px;}
 .item-custom-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
 .item-custom-field{display:flex;flex-direction:column;gap:4px;}
-.item-custom-label{font-size:.68rem;font-weight:800;color:#888;letter-spacing:1px;text-transform:uppercase;}
+.item-custom-label{font-size:.72rem;font-weight:800;color:#888;letter-spacing:1px;text-transform:uppercase;}
 .item-custom-input{border:1.5px solid #ddd;border-radius:9px;padding:10px 12px;font-size:.95rem;font-family:'Nunito',sans-serif;outline:none;color:#222;background:#fafafa;transition:border-color .2s;width:100%;}
 .item-custom-input:focus{border-color:#e74c3c;background:#fff;}
 .item-custom-desc-field{margin-bottom:14px;}
-.item-custom-desc-label{font-size:.68rem;font-weight:800;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.item-custom-desc-label{font-size:.72rem;font-weight:800;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
 .item-custom-desc-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:4px;}
-.item-custom-hint{font-size:.65rem;color:#bbb;text-align:center;}
+.item-custom-hint{font-size:.72rem;color:#bbb;text-align:center;}
 .btn-desc-apply{border:none;border-radius:8px;padding:9px 6px;font-weight:800;font-size:.75rem;cursor:pointer;font-family:'Nunito',sans-serif;background:#fff3f3;color:#e74c3c;border:1.5px solid #f5c6c6;transition:all .15s;}
 .btn-desc-apply.active{background:#e74c3c;color:#fff;border-color:#e74c3c;}
 .btn-desc-apply:active{transform:scale(.94);}
@@ -474,7 +463,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .gastos-summary-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
 .gastos-stat-box{background:linear-gradient(135deg,#1a3a5c,#2980b9);border-radius:10px;padding:10px 8px;text-align:center;box-shadow:0 4px 14px rgba(41,128,185,.3);}
 .gastos-stat-num{font-family:'Bebas Neue';font-size:1.4rem;letter-spacing:1px;color:#fff;}
-.gastos-stat-lbl{font-size:.6rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.7px;margin-top:2px;}
+.gastos-stat-lbl{font-size:.72rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.7px;margin-top:2px;}
 .gasto-card{border-radius:10px;margin-bottom:8px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 3px 10px rgba(0,0,0,.12);}
 .gasto-info{flex:1;}
 .gasto-concepto{font-weight:800;font-size:.92rem;color:#fff;}
@@ -530,7 +519,7 @@ body{font-family:'Nunito',sans-serif;background:linear-gradient(160deg,#1a3a5c 0
 .adicion-box{background:linear-gradient(160deg,#1a3a5c,#1e5799);border-radius:18px 18px 0 0;padding:20px 18px 28px;width:100%;max-width:480px;box-shadow:0 -8px 32px rgba(0,0,0,.15);}
 .adicion-handle{width:36px;height:4px;background:#ddd;border-radius:2px;margin:0 auto 16px;}
 .adicion-title{font-weight:800;font-size:1.05rem;color:#222;margin-bottom:14px;}
-.adicion-lbl{font-size:.68rem;font-weight:800;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
+.adicion-lbl{font-size:.72rem;font-weight:800;color:#888;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;}
 .adicion-input{width:100%;border:1.5px solid #ddd;border-radius:9px;padding:10px 12px;font-size:.92rem;font-family:'Nunito',sans-serif;outline:none;color:#222;background:#fafafa;transition:border-color .2s;margin-bottom:12px;}
 .adicion-input:focus{border-color:#27ae60;background:#fff;}
 .adicion-qty-row{display:grid;grid-template-columns:1fr 90px;gap:8px;margin-bottom:4px;}
@@ -966,10 +955,6 @@ const isActive  = o => !isClosed(o);
 
 // ── MENÚ ──────────────────────────────────────────────────────────────────────
 const MENU = [
-  { id:"promociones", name:"Promociones", icon:"🔥", note:"Promos del día", items:[
-    { id:100, name:"2 Novias de Sucre Gratinadas", price:25000, desc:"Dos Novia de Sucre gratinadas: papas, cerdo, pollo, queso, lechuga, ripio y salsas" },
-    { id:101, name:"2 Mojaneras",                  price:15000, desc:"Dos Mojaneras: papas a la francesa, salchicha, ripio, queso, lechuga y salsas" },
-  ]},
   { id:"hamburguesas", name:"Hamburguesas", icon:"🍔", items:[
     { id:1,  name:"Zenú",              price:10000, desc:"Carne, lechuga, queso, cebolla, tomate y salsas" },
     { id:2,  name:"La Niña America",   price:15000, desc:"Lomito de cerdo y pollo, queso, cebolla, tomate, lechuga y salsas" },
@@ -992,8 +977,8 @@ const MENU = [
     { id:33, name:"Ayacucho (Ent.)",    price:20000, desc:"Pechuga o cerdo, arroz con coco, patacón, ensalada y salsas" },
     { id:34, name:"Santa Lucía (Por.)", price:15000, desc:"Pechuga, carne o cerdo al gratín, arroz con coco, patacón, ensalada y salsas" },
     { id:35, name:"Santa Lucía (Ent.)", price:22000, desc:"Pechuga, carne o cerdo al gratín, arroz con coco, patacón, ensalada y salsas" },
-    { id:36, name:"Zulia (Por.)",       price:15000, desc:"Punta gorda, arroz con coco, patacón, ensalada y salsas" },
-    { id:37, name:"Zulia (Ent.)",       price:25000, desc:"Punta gorda, arroz con coco, patacón, ensalada y salsas" },
+    { id:36, name:"Zulia (Por.)",       price:12000, desc:"Punta gorda, arroz con coco, patacón, ensalada y salsas" },
+    { id:37, name:"Zulia (Ent.)",       price:22000, desc:"Punta gorda, arroz con coco, patacón, ensalada y salsas" },
     { id:38, name:"Albarrada (Por.)",   price:13000, desc:"Sobre barriga, arroz con coco, patacón, ensalada y salsas" },
     { id:39, name:"Albarrada (Ent.)",   price:25000, desc:"Sobre barriga, arroz con coco, patacón, ensalada y salsas" },
     { id:40, name:"7 de Marzo (Por.)",  price:15000, desc:"Costilla de cerdo en salsa BBQ, arroz con coco, patacón, ensalada y salsas" },
@@ -1155,14 +1140,11 @@ function _clearDeleted(id){
 }
 function _syncBg(fn){ try{ fn(); }catch(e){ console.warn('syncBg error',e); } }
 
-function saveData(){
-  _syncBg(()=>{
-    REF.orders.set(orders.length ? Object.fromEntries(orders.map(o=>[String(o.id),o])) : {});
-    REF.counter.set(orderCounter);
-    REF.prestamistas.set(prestamistas.length ? Object.fromEntries(prestamistas.map(p=>[String(p.id),p])) : {});
-    REF.gastos.set(gastos.length ? Object.fromEntries(gastos.map(g=>[String(g.id),g])) : {});
-  });
-}
+// Cada registro se guarda/borra por su propio ID: dos dispositivos ya no se pisan los cambios
+function saveGasto(g){ _syncBg(()=>{ REF.gastos.child(String(g.id)).set(g); }); }
+function deleteGasto(id){ _syncBg(()=>{ REF.gastos.child(String(id)).remove(); }); }
+function savePrest(p){ _syncBg(()=>{ REF.prestamistas.child(String(p.id)).set(p); }); }
+function deletePrest(id){ _syncBg(()=>{ REF.prestamistas.child(String(id)).remove(); }); }
 
 // Guarda UN solo pedido en Firebase (más confiable para operaciones de crédito)
 // Queda en cola en localStorage hasta que Firebase confirme — si hay un refresh
@@ -1220,14 +1202,7 @@ function _flushPendingOrderOps(){
 
 function renderFinanzasEmpleado(el){
   const ahora = new Date();
-  const inicioDia = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate()).getTime();
-  const pedidosHoy = orders.filter(o => {
-    if(!isClosed(o)||!o.closedAt) return false;
-    if(typeof o.closedAt==='number') return o.closedAt>=inicioDia;
-    const m=(o.closedAt||'').match(/(\d+)\/(\d+)\/(\d+)/);
-    if(!m) return false;
-    return new Date(m[3],m[2]-1,m[1]).getTime()>=inicioDia;
-  });
+  const pedidosHoy = orders.filter(o => isClosed(o) && tsEnPeriodo(closedTsOf(o),'hoy'));
   let ef=0,nq=0,cr=0;
   pedidosHoy.forEach(o=>{
     const t=totalOf(o);
@@ -1351,6 +1326,7 @@ function loadData(){
 // (ítems con proteína, adiciones, personalizados con "_desc_") necesitan ir
 // entre comillas simples o rompen el JS inline — por eso antes el botón "−"
 // no funcionaba en platos como los Asados con proteína.
+const esc = v => String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const qid = v => typeof v === 'string' ? `'${v.replace(/'/g,"\\'")}'` : v;
 // Extrae el id numérico del ítem del menú a partir de un itemId compuesto
 // (ej: "32_pechuga" → 32, "32_desc_169999" → 32). Si ya es numérico, lo devuelve tal cual.
@@ -1366,6 +1342,30 @@ const timeAgo = ts => { const s=Math.floor((Date.now()-ts)/1000); if(s<60)return
 const totalOf = o => o ? o.items.reduce((s,i)=>s+i.price*i.qty,0) : 0;
 const payLabel= m => ({efectivo:'💵 Efectivo',nequi:'📱 Nequi',credito:'📋 A crédito'}[m]||'');
 const payColor= m => ({efectivo:'#27ae60',nequi:'#8e44ad',credito:'#e74c3c'}[m]||'#aaa');
+// ── FECHAS: se guardan también como número (closedTs / ts). Los registros viejos en texto se siguen leyendo ──
+function parseFechaStr(str){
+  if(!str) return null;
+  const m=String(str).match(/(\d+)\/(\d+)\/(\d+)(?:,?\s*(\d+):(\d+))?/);
+  if(!m) return null;
+  return new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0)).getTime();
+}
+const closedTsOf = o => (o && typeof o.closedTs==='number') ? o.closedTs : parseFechaStr(o && o.closedAt);
+const fechaTsOf  = x => (x && typeof x.ts==='number') ? x.ts : parseFechaStr(x && x.fecha);
+function tsEnPeriodo(ts, periodo){
+  if(periodo==='siempre') return true;
+  if(ts==null||isNaN(ts)) return false;
+  const ahora=new Date();
+  const hoy=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate()).getTime();
+  const DIA=864e5;
+  if(periodo==='hoy')    return ts>=hoy;
+  if(periodo==='ayer')   return ts>=hoy-DIA&&ts<hoy;
+  if(periodo==='semana'){ const d=new Date(hoy); d.setDate(d.getDate()-((d.getDay()+6)%7)); return ts>=d.getTime(); }
+  if(periodo==='mes')    return ts>=new Date(ahora.getFullYear(),ahora.getMonth(),1).getTime();
+  if(periodo==='7dias')  return ts>=ahora.getTime()-7*DIA;
+  if(periodo==='30dias') return ts>=ahora.getTime()-30*DIA;
+  if(periodo==='90dias') return ts>=ahora.getTime()-90*DIA;
+  return true;
+}
 const now     = () => new Date().toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
 
 // ── TABS ──────────────────────────────────────────────────────────────────────
@@ -1441,18 +1441,18 @@ function orderCardHTML(o){
   const mins=Math.floor((Date.now()-o.createdAt)/60000);
   const urgente=o.status==='sent'&&mins>=20;
   const alerta=o.status==='sent'&&mins>=10&&mins<20;
-  const urgenciaHTML=urgente?`<span style="background:#fdecea;color:#e74c3c;font-size:.62rem;font-weight:800;padding:2px 6px;border-radius:8px;margin-left:4px">⚠️ ${mins} min</span>`
-    :alerta?`<span style="background:#fff8e6;color:#f39c12;font-size:.62rem;font-weight:800;padding:2px 6px;border-radius:8px;margin-left:4px">⏱ ${mins} min</span>`:'';
+  const urgenciaHTML=urgente?`<span style="background:#fdecea;color:#e74c3c;font-size:.72rem;font-weight:800;padding:2px 6px;border-radius:8px;margin-left:4px">⚠️ ${mins} min</span>`
+    :alerta?`<span style="background:#fff8e6;color:#f39c12;font-size:.72rem;font-weight:800;padding:2px 6px;border-radius:8px;margin-left:4px">⏱ ${mins} min</span>`:'';
   const itemsHTML=o.items.map(i=>`
     <div class="order-item-row"><span>${i.qty} ${i.name}</span><span style="color:#f0c040">${fmt(i.price*i.qty)}</span></div>
-    ${i.note?`<div class="order-item-note">📝 ${i.note}</div>`:''}`).join('');
+    ${i.note?`<div class="order-item-note">📝 ${esc(i.note)}</div>`:''}`).join('');
   const kitchenBtn=o.status==='draft'?`<button class="btn btn-red" onclick="sendToKitchen(${o.id})">🍳 Cocina</button>`:'';
   const billBtn=(o.status==='sent'||o.status==='ready')?`<button class="btn btn-green" onclick="openBill(${o.id})">🧾 Cuenta</button>`:'';
   return `<div class="order-card${urgente?' urgente':alerta?' alerta':''}">
     <div class="order-card-top" onclick="openOrderEditor(${o.id})">
       <div style="flex:1">
         <div style="display:flex;align-items:center;gap:4px;margin-bottom:2px;flex-wrap:wrap">
-          <span class="order-card-title">${o.nombreCliente||'Pedido '+fmtHora(o.createdAt)}${o.tipoPedido==='llevar'?' · Llevar':o.tipoPedido==='aqui'?' · Aquí':''}</span>
+          <span class="order-card-title">${esc(o.nombreCliente||'Pedido '+fmtHora(o.createdAt))}${o.tipoPedido==='llevar'?' · Llevar':o.tipoPedido==='aqui'?' · Aquí':''}</span>
           <span class="chip" style="background:${col}1a;color:${col}">${lbl}</span>
           ${urgenciaHTML}
         </div>
@@ -1475,7 +1475,7 @@ function orderCardHTML(o){
 function sendToKitchen(id){
   const o=orders.find(x=>String(x.id)===String(id)); if(!o)return;
   o.status='sent';
-  saveData(); renderPedidos(); renderKitchen(); updateBadge('kitchen',orders.filter(x=>x.status==='sent').length);
+  saveOrder(o); renderPedidos(); renderKitchen(); updateBadge('kitchen',orders.filter(x=>x.status==='sent').length);
 }
 
 function updateBadge(tab,n){
@@ -1496,7 +1496,7 @@ function renderMenuTab(){
   const catBtns=MENU.map(c=>`<button class="cat-btn" onclick="setMenuCat('${c.id}')" style="background:${menuActiveCat===c.id?'#e74c3c':'#f0c040'};color:${menuActiveCat===c.id?'#fff':'#111'};border:3px solid ${menuActiveCat===c.id?'#5c1a1a':'#c89a00'}">${c.icon} ${c.name}</button>`).join('');
   const tiles=cat.items.map(item=>`
     <div class="item-tile">
-      <div class="item-tile-icon">${item.icon||cat.icon}</div>
+      <div class="item-tile-icon">${cat.icon}</div>
       <div class="item-tile-name">${item.name}</div>
       ${item.desc?`<div class="item-tile-desc">${item.desc}</div>`:''}
       <div class="item-tile-price">${fmt(item.price)}</div>
@@ -1522,23 +1522,23 @@ function renderKitchen(){
     const modificado=cambios.length>0;
     const cambiosHTML=modificado?`
       <div style="background:#fff3cd;border-radius:7px;padding:8px 10px;margin-bottom:8px;border-left:3px solid #f39c12">
-        <div style="font-size:.68rem;font-weight:800;color:#856404;margin-bottom:4px">🔄 MODIFICADO · ${o._modificadoAt||''}</div>
+        <div style="font-size:.72rem;font-weight:800;color:#856404;margin-bottom:4px">🔄 MODIFICADO · ${o._modificadoAt||''}</div>
         ${cambios.map(c=>{
-          if(c.tipo==='nuevo')      return `<div style="font-size:.75rem;color:#27ae60;font-weight:700">➕ ${c.qty}× ${c.nombre} <b>(NUEVO)</b></div>`;
-          if(c.tipo==='eliminado')  return `<div style="font-size:.75rem;color:#e74c3c;font-weight:700">✕ ${c.qty}× ${c.nombre} <b>(QUITAR)</b></div>`;
-          if(c.tipo==='cantidad')   return `<div style="font-size:.75rem;color:#e67e00;font-weight:700">✏️ ${c.nombre}: ${c.antes}→${c.despues}</div>`;
-          if(c.tipo==='nota')       return `<div style="font-size:.75rem;color:#2980b9;font-weight:700">📝 ${c.nombre}: "${c.nota}"</div>`;
+          if(c.tipo==='nuevo')      return `<div style="font-size:.75rem;color:#27ae60;font-weight:700">➕ ${c.qty}× ${esc(c.nombre)} <b>(NUEVO)</b></div>`;
+          if(c.tipo==='eliminado')  return `<div style="font-size:.75rem;color:#e74c3c;font-weight:700">✕ ${c.qty}× ${esc(c.nombre)} <b>(QUITAR)</b></div>`;
+          if(c.tipo==='cantidad')   return `<div style="font-size:.75rem;color:#e67e00;font-weight:700">✏️ ${esc(c.nombre)}: ${c.antes}→${c.despues}</div>`;
+          if(c.tipo==='nota')       return `<div style="font-size:.75rem;color:#2980b9;font-weight:700">📝 ${esc(c.nombre)}: "${esc(c.nota)}"</div>`;
           return '';
         }).join('')}
       </div>`:'' ;
     return `<div class="kitchen-card${isReady?' ready':''}${modificado?' modificado':''}">
       <div class="kitchen-card-header" style="${modificado?'background:#e67e00':''}" >
-        <span class="kitchen-card-title">${o.nombreCliente||(o.tableId?`Mesa ${o.tableId}`:`Pedido #${o.number}`)}${o.tipoPedido==='llevar'?' · Llevar':o.tipoPedido==='aqui'?' · Aquí':''}</span>
+        <span class="kitchen-card-title">${esc(o.nombreCliente||(o.tableId?`Mesa ${o.tableId}`:`Pedido #${o.number}`))}${o.tipoPedido==='llevar'?' · Llevar':o.tipoPedido==='aqui'?' · Aquí':''}</span>
         <span class="kitchen-card-time">${elapsed(o.createdAt)}${modificado?' 🔄':''}</span>
       </div>
       <div class="kitchen-card-body">
         ${cambiosHTML}
-        ${o.items.map(i=>`<div class="kitchen-item-row"><span>${i.name}</span><span style="font-weight:800;color:${isReady?'#aaa':'#e74c3c'}">×${i.qty}</span></div>${i.note?`<div class="kitchen-item-note">📝 ${i.note}</div>`:''}`).join('')}
+        ${o.items.map(i=>`<div class="kitchen-item-row"><span>${i.name}</span><span style="font-weight:800;color:${isReady?'#aaa':'#e74c3c'}">×${i.qty}</span></div>${i.note?`<div class="kitchen-item-note">📝 ${esc(i.note)}</div>`:''}`).join('')}
         ${!isReady?`<button class="btn-ready" onclick="markReady(${o.id})">✅ Marcar Lista</button>`:'<div style="text-align:center;font-size:.72rem;color:#aaa;margin-top:8px">Esperando al mesero</div>'}
       </div>
     </div>`;
@@ -1549,7 +1549,7 @@ function renderKitchen(){
     ${ready.length?`<div class="sec-label" style="color:#f39c12">🟡 Listas para servir (${ready.length})</div><div class="kitchen-grid">${ready.map(o=>cardHTML(o,true)).join('')}</div>`:''}
   </div>`;
 }
-function markReady(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;o.status='ready';if(o.tableId)tableStates[o.tableId]={status:'ready'};saveData();renderKitchen();}
+function markReady(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;o.status='ready';if(o.tableId)tableStates[o.tableId]={status:'ready'};saveOrder(o);renderKitchen();}
 
 // ── RENDER HISTORIAL ──────────────────────────────────────────────────────────
 let histSubTab='efectivo';
@@ -1557,50 +1557,14 @@ function setHistSubTab(t){histSubTab=t;renderHistorial();}
 function setHistPeriodo(p){histPeriodo=p;renderHistorial();}
 
 function filtrarPorPeriodo(ordersList){
-  const ahora=new Date();
-  const hoy=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
-  const ayer=new Date(hoy); ayer.setDate(hoy.getDate()-1);
-  const lunes=new Date(hoy); lunes.setDate(hoy.getDate()-((hoy.getDay()+6)%7));
-  const primerDiaMes=new Date(ahora.getFullYear(),ahora.getMonth(),1);
-
-  return ordersList.filter(o=>{
-    if(!o.closedAt) return false;
-    // Parsear fecha guardada como string "DD/MM/YYYY, HH:MM"
-    const partes=o.closedAt.match(/(\d+)\/(\d+)\/(\d+),\s*(\d+):(\d+)/);
-    if(!partes) return histPeriodo==='hoy'?false:true;
-    const fd=new Date(partes[3],partes[2]-1,partes[1],partes[4],partes[5]);
-    if(histPeriodo==='hoy')    return fd>=hoy;
-    if(histPeriodo==='ayer')   return fd>=ayer&&fd<hoy;
-    if(histPeriodo==='semana') return fd>=lunes;
-    if(histPeriodo==='mes')    return fd>=primerDiaMes;
-    if(histPeriodo==='7dias')  return fd>=new Date(ahora-7*864e5);
-    if(histPeriodo==='30dias') return fd>=new Date(ahora-30*864e5);
-    if(histPeriodo==='90dias') return fd>=new Date(ahora-90*864e5);
-    return true;
-  });
+  return ordersList.filter(o=>tsEnPeriodo(closedTsOf(o), histPeriodo));
 }
 
 const PERIODO_LABELS={hoy:'Hoy',ayer:'Ayer',semana:'Esta semana',mes:'Este mes','7dias':'Últimos 7 días','30dias':'Últimos 30 días','90dias':'Últimos 90 días'};
 
 // Verifica si un string de fecha (DD/MM/YYYY o DD/MM/YYYY, HH:MM) cae en el período activo
-function fechaEnPeriodo(fechaStr){
-  if(!fechaStr) return false;
-  const ahora=new Date();
-  const hoy=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
-  const ayer=new Date(hoy); ayer.setDate(hoy.getDate()-1);
-  const lunes=new Date(hoy); lunes.setDate(hoy.getDate()-((hoy.getDay()+6)%7));
-  const primerDiaMes=new Date(ahora.getFullYear(),ahora.getMonth(),1);
-  const p=fechaStr.match(/(\d+)\/(\d+)\/(\d+)/);
-  if(!p) return false;
-  const fd=new Date(p[3],p[2]-1,p[1]);
-  if(histPeriodo==='hoy')    return fd>=hoy;
-  if(histPeriodo==='ayer')   return fd>=ayer&&fd<hoy;
-  if(histPeriodo==='semana') return fd>=lunes;
-  if(histPeriodo==='mes')    return fd>=primerDiaMes;
-  if(histPeriodo==='7dias')  return fd>=new Date(ahora-7*864e5);
-  if(histPeriodo==='30dias') return fd>=new Date(ahora-30*864e5);
-  if(histPeriodo==='90dias') return fd>=new Date(ahora-90*864e5);
-  return true;
+function fechaEnPeriodo(fechaStr,ts){
+  return tsEnPeriodo(typeof ts==='number'?ts:parseFechaStr(fechaStr), histPeriodo);
 }
 
 function renderHistorial(){
@@ -1616,10 +1580,10 @@ function renderHistorial(){
   // stats del período (incluye abonos de créditos)
   const mixtoOrders=paid.filter(o=>o.payMethod==='mixto'&&o.pagos);
   const totalEfectivo=paid.filter(o=>o.status==='paid'&&o.payMethod==='efectivo').reduce((s,o)=>s+totalOf(o),0)
-    + orders.filter(o=>isClosed(o)).flatMap(o=>(Array.isArray(o.abonos)?o.abonos:Object.values(o.abonos||{})).filter(a=>a.payMethod==='efectivo'&&fechaEnPeriodo(a.fecha))).reduce((s,a)=>s+a.amount,0)
+    + orders.filter(o=>isClosed(o)).flatMap(o=>(Array.isArray(o.abonos)?o.abonos:Object.values(o.abonos||{})).filter(a=>a.payMethod==='efectivo'&&fechaEnPeriodo(a.fecha,a.ts))).reduce((s,a)=>s+a.amount,0)
     + mixtoOrders.flatMap(o=>o.pagos.filter(p=>p.method==='efectivo')).reduce((s,p)=>s+p.amount,0);
   const totalNequi=paid.filter(o=>o.status==='paid'&&o.payMethod==='nequi').reduce((s,o)=>s+totalOf(o),0)
-    + orders.filter(o=>isClosed(o)).flatMap(o=>(Array.isArray(o.abonos)?o.abonos:Object.values(o.abonos||{})).filter(a=>(a.payMethod==='nequi'||a.payMethod==='nequi-cindy'||a.payMethod==='nequi-jose')&&fechaEnPeriodo(a.fecha))).reduce((s,a)=>s+a.amount,0)
+    + orders.filter(o=>isClosed(o)).flatMap(o=>(Array.isArray(o.abonos)?o.abonos:Object.values(o.abonos||{})).filter(a=>(a.payMethod==='nequi'||a.payMethod==='nequi-cindy'||a.payMethod==='nequi-jose')&&fechaEnPeriodo(a.fecha,a.ts))).reduce((s,a)=>s+a.amount,0)
     + mixtoOrders.flatMap(o=>o.pagos.filter(p=>p.method==='nequi'||p.method==='nequi-cindy'||p.method==='nequi-jose')).reduce((s,p)=>s+p.amount,0);
   const creditOrders=orders.filter(o=>o.status==='credito'||o.status==='mixto-credito');
   const totalAbonado=creditOrders.reduce((s,o)=>s+(o.abonos||[]).reduce((a,ab)=>a+ab.amount,0),0);
@@ -1696,8 +1660,8 @@ function renderHistorial(){
         const abonosHTML=(o.abonos||[]).map(a=>`<div class="abono-row" style="font-size:.72rem"><span class="abono-label">${a.payMethod==='nequi'?'📱':'💵'} Abono</span><span>${a.fecha}</span><span style="color:#27ae60;font-weight:700">+${fmt(a.amount)}</span></div>`).join('');
         return `<div class="credito-grupo-pedido">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <div><div style="font-weight:800;font-size:.82rem">Pedido #${o.number}${o.tableId?` · Mesa ${o.tableId}`:''}</div><div style="font-size:.68rem;color:#aaa">${o.closedAt||''}</div></div>
-            <div style="text-align:right"><div style="font-family:'Bebas Neue';font-size:1rem;color:#8e44ad">${fmt(tot)}</div>${pen>0?`<div style="font-size:.68rem;color:#e74c3c;font-weight:700">Debe: ${fmt(pen)}</div>`:`<div style="font-size:.68rem;color:#27ae60;font-weight:700">✅ Saldado</div>`}</div>
+            <div><div style="font-weight:800;font-size:.82rem">Pedido #${o.number}${o.tableId?` · Mesa ${o.tableId}`:''}</div><div style="font-size:.72rem;color:#aaa">${o.closedAt||''}</div></div>
+            <div style="text-align:right"><div style="font-family:'Bebas Neue';font-size:1rem;color:#8e44ad">${fmt(tot)}</div>${pen>0?`<div style="font-size:.72rem;color:#e74c3c;font-weight:700">Debe: ${fmt(pen)}</div>`:`<div style="font-size:.72rem;color:#27ae60;font-weight:700">✅ Saldado</div>`}</div>
           </div>
           ${o.items.map(i=>`<div class="hist-item-row" style="font-size:.78rem"><span>${i.qty} ${i.name}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')}
           ${abonosHTML?`<div class="credito-abonos" style="margin-top:6px">${abonosHTML}</div>`:''}
@@ -1710,7 +1674,7 @@ function renderHistorial(){
       }).join('');
       return `<div class="credito-grupo-card" style="opacity:${pagado?.75:1}">
         <div class="credito-grupo-header" onclick="toggleHistOrder('${gId}')">
-          <div><div class="credito-grupo-nombre">${g.nombre} ${pagado?'✅':''}</div><div class="credito-grupo-meta">${g.pedidos.length} pedido(s)</div></div>
+          <div><div class="credito-grupo-nombre">${esc(g.nombre)} ${pagado?'✅':''}</div><div class="credito-grupo-meta">${g.pedidos.length} pedido(s)</div></div>
           <div class="credito-grupo-stats">
             <div class="credito-grupo-total">${fmt(g.totalDeuda)}</div>
             ${!pagado?`<div class="credito-grupo-saldo">Debe: ${fmt(pendiente)}</div>`:`<div style="font-size:.7rem;color:rgba(200,255,200,.9);font-weight:700">¡Todo pagado!</div>`}
@@ -1732,16 +1696,11 @@ function renderHistorial(){
       el.innerHTML=`<div class="historial-wrap">${mainTabsHTML}${periodoHTML}${statsHTML}${subTabsHTML}${summaryMixto}<div class="empty" style="padding:2rem"><div class="empty-icon">💳</div><div class="empty-title">Sin pagos mixtos · ${PERIODO_LABELS[histPeriodo]}</div></div></div>`;
       return;
     }
-    const mixtosHTML=mixtos.sort((a,b)=>{
-      const pa=a.closedAt?.match(/(\d+)\/(\d+)\/(\d+),\s*(\d+):(\d+)/);
-      const pb=b.closedAt?.match(/(\d+)\/(\d+)\/(\d+),\s*(\d+):(\d+)/);
-      if(!pa||!pb) return 0;
-      return new Date(pb[3],pb[2]-1,pb[1],pb[4],pb[5])-new Date(pa[3],pa[2]-1,pa[1],pa[4],pa[5]);
-    }).map(o=>{
+    const mixtosHTML=mixtos.sort((a,b)=>(closedTsOf(b)||0)-(closedTsOf(a)||0)).map(o=>{
       const total=totalOf(o);
       const pagosLabel=(o.pagos||[]).map(p=>`${p.method==='nequi'?'📱':'💵'} ${p.method==='nequi'?'Nequi':'Efectivo'} ${fmt(p.amount)}`).join(' + ');
       const creditPago=(o.pagos||[]).find(p=>p.method==='credito');
-      const creditLine=creditPago?`<div style="font-size:.72rem;color:#8e44ad;font-weight:700;margin-top:2px">📋 Crédito ${fmt(creditPago.amount)}${o.deudorName?' · '+o.deudorName:''}</div>`:'';
+      const creditLine=creditPago?`<div style="font-size:.72rem;color:#8e44ad;font-weight:700;margin-top:2px">📋 Crédito ${fmt(creditPago.amount)}${o.deudorName?' · '+esc(o.deudorName):''}</div>`:'';
       return `<div class="hist-order" style="background:linear-gradient(135deg,#5c3a1a,#e67e22);box-shadow:0 4px 14px rgba(230,126,34,.35)">
         <div class="hist-order-header" onclick="toggleHistOrder('mx${o.id}')">
           <div>
@@ -1755,9 +1714,9 @@ function renderHistorial(){
           </div>
         </div>
         <div class="hist-order-body" id="hist-body-mx${o.id}">
-          ${o.items.map(i=>`<div class="hist-item-row"><span>${i.qty} ${i.name}${i.note?` <span style="color:#e67e00;font-size:.7rem">(${i.note})</span>`:''}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')}
+          ${o.items.map(i=>`<div class="hist-item-row"><span>${i.qty} ${i.name}${i.note?` <span style="color:#e67e00;font-size:.7rem">(${esc(i.note)})</span>`:''}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')}
           <div style="margin-top:8px;padding:8px;background:#fdf2e9;border-radius:8px;font-size:.78rem;font-weight:700;color:#e67e22">${pagosLabel}</div>
-          ${creditPago&&o.deudorName?`<div style="margin-top:4px;padding:6px 8px;background:#f5eef8;border-radius:8px;font-size:.75rem;color:#8e44ad;font-weight:700">📋 Crédito a nombre de: ${o.deudorName}</div>`:''}
+          ${creditPago&&o.deudorName?`<div style="margin-top:4px;padding:6px 8px;background:#f5eef8;border-radius:8px;font-size:.75rem;color:#8e44ad;font-weight:700">📋 Crédito a nombre de: ${esc(o.deudorName)}</div>`:''}
           <div style="margin-top:10px;text-align:right">
             <button onclick="if(confirm('¿Eliminar este pedido del historial?'))eliminarDelHistorial(${o.id})" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:800;font-size:.75rem;cursor:pointer;font-family:'Nunito',sans-serif;">🗑 Eliminar</button>
           </div>
@@ -1777,7 +1736,7 @@ function renderHistorial(){
   const abonosDelMetodo=[];
   allCreditOrders.forEach(o=>{
     (Array.isArray(o.abonos)?o.abonos:Object.values(o.abonos||{})).forEach(a=>{
-      if(a.payMethod===method && fechaEnPeriodo(a.fecha)){
+      if(a.payMethod===method && fechaEnPeriodo(a.fecha,a.ts)){
         abonosDelMetodo.push({...a, orderId:o.id, isAbono:true});
       }
     });
@@ -1797,14 +1756,9 @@ function renderHistorial(){
 
   // Combinar pedidos y abonos en una sola lista ordenada por fecha descendente
   const todasTransacciones=[
-    ...filtered.map(o=>({tipo:'pedido', fecha:o.closedAt, id:o.id, o})),
-    ...abonosDelMetodo.map(a=>({tipo:'abono', fecha:a.fecha, a}))
-  ].sort((a,b)=>{
-    const pa=a.fecha?.match(/(\d+)\/(\d+)\/(\d+),\s*(\d+):(\d+)/);
-    const pb=b.fecha?.match(/(\d+)\/(\d+)\/(\d+),\s*(\d+):(\d+)/);
-    if(!pa||!pb) return 0;
-    return new Date(pb[3],pb[2]-1,pb[1],pb[4],pb[5])-new Date(pa[3],pa[2]-1,pa[1],pa[4],pa[5]);
-  });
+    ...filtered.map(o=>({tipo:'pedido', ts:closedTsOf(o), id:o.id, o})),
+    ...abonosDelMetodo.map(a=>({tipo:'abono', ts:fechaTsOf(a), a}))
+  ].sort((a,b)=>(b.ts||0)-(a.ts||0));
 
   const ordersHTML=todasTransacciones.map(t=>{
     if(t.tipo==='pedido'){
@@ -1823,7 +1777,7 @@ function renderHistorial(){
           </div>
         </div>
         <div class="hist-order-body" id="hist-body-o${o.id}">
-          ${o.items.map(i=>`<div class="hist-item-row"><span>${i.qty} ${i.name}${i.note?` <span style="color:#e67e00;font-size:.7rem">(${i.note})</span>`:''}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')}
+          ${o.items.map(i=>`<div class="hist-item-row"><span>${i.qty} ${i.name}${i.note?` <span style="color:#e67e00;font-size:.7rem">(${esc(i.note)})</span>`:''}</span><span>${fmt(i.price*i.qty)}</span></div>`).join('')}
           <div style="text-align:right;margin-top:6px;font-family:'Bebas Neue';font-size:1.1rem;color:${color}">${fmt(total)}</div>
           <div style="margin-top:10px;text-align:right">
             <button onclick="if(confirm('¿Eliminar este pedido del historial?'))eliminarDelHistorial(${o.id})" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:7px;padding:7px 12px;font-weight:800;font-size:.75rem;cursor:pointer;font-family:'Nunito',sans-serif;">🗑 Eliminar</button>
@@ -1835,7 +1789,7 @@ function renderHistorial(){
       return `<div class="hist-order" style="background:${hGrad};box-shadow:0 4px 14px ${hShadow}">
         <div class="hist-order-header" style="cursor:default">
           <div>
-            <div class="hist-order-num">💳 Abono · ${a.deudorName||'Sin nombre'}</div>
+            <div class="hist-order-num">💳 Abono · ${esc(a.deudorName||'Sin nombre')}</div>
             <div class="hist-order-meta">${a.fecha||''} · Pago de deuda a crédito</div>
           </div>
           <div style="text-align:right">
@@ -1908,14 +1862,15 @@ function confirmAbono(){
   if(!amount||amount<=0){document.getElementById('abono-amount-input').focus();return;}
   const o=orders.find(x=>String(x.id)===String(abonoOrderId));
   if(!o){
-    alert('⚠️ No se encontró el pedido.\nBuscando ID: '+abonoOrderId+'\nIDs disponibles: '+orders.map(x=>x.id).join(', '));
+    console.error('Abono: pedido no encontrado',abonoOrderId);
+    alert('No se encontró el pedido. Recarga la página e inténtalo de nuevo.');
     return;
   }
   if(!o.abonos) o.abonos=[];
   else if(!Array.isArray(o.abonos)) o.abonos=Object.values(o.abonos);
-  o.abonos.push({amount, fecha:now(), payMethod:abonoMetodo, deudorName:o.deudorName||'Sin nombre'});
+  o.abonos.push({amount, fecha:now(), ts:Date.now(), payMethod:abonoMetodo, deudorName:o.deudorName||'Sin nombre'});
   closeAbonoModal();
-  saveData();
+  saveOrder(o);
   renderHistorial();
 }
 function pagarTotalCredito(orderId){
@@ -2056,7 +2011,7 @@ function renderEditor(){
   const cat=MENU.find(c=>c.id===activeCat);
   const qty_badge = editing.items.reduce((s,i)=>s+i.qty,0);
   document.getElementById('cats-bar').innerHTML=
-    `<button class="cat-btn" onclick="setCat('pedido')" style="background:${activeCat==='pedido'?'#27ae60':'#f0c040'};color:${activeCat==='pedido'?'#fff':'#111'};border:3px solid ${activeCat==='pedido'?'#1a5c2e':'#c89a00'};position:relative">🛒 Pedido${qty_badge>0?`<span style="position:absolute;top:-5px;right:-5px;background:#e74c3c;color:#fff;border-radius:50%;font-size:.6rem;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-weight:900">${qty_badge}</span>`:''}</button>`
+    `<button class="cat-btn" onclick="setCat('pedido')" style="background:${activeCat==='pedido'?'#27ae60':'#f0c040'};color:${activeCat==='pedido'?'#fff':'#111'};border:3px solid ${activeCat==='pedido'?'#1a5c2e':'#c89a00'};position:relative">🛒 Pedido${qty_badge>0?`<span style="position:absolute;top:-5px;right:-5px;background:#e74c3c;color:#fff;border-radius:50%;font-size:.72rem;width:16px;height:16px;display:flex;align-items:center;justify-content:center;font-weight:900">${qty_badge}</span>`:''}</button>`
     + MENU.map(c=>`<button class="cat-btn" onclick="setCat('${c.id}')" style="background:${activeCat===c.id?'#e74c3c':'#f0c040'};color:${activeCat===c.id?'#fff':'#111'};border:3px solid ${activeCat===c.id?'#5c1a1a':'#c89a00'}">${c.icon} ${c.name}</button>`).join('');
   const nb=document.getElementById('cat-note-bar');
 
@@ -2090,8 +2045,8 @@ function renderEditor(){
             ✏️ ${isCustom?(descPct?`−${descPct}% · ${item.ingrPct}% ingr.`:`Personalizado`):'Descuento / ajuste'}
           </button>
           ${editingNoteId===item.itemId
-            ?`<div class="note-edit-row" style="flex:1;min-width:0"><input class="note-input" id="note-input-${item.itemId}" value="${item.note}" placeholder="Ej: sin salsa…" oninput="setNote(${qid(item.itemId)},this.value)" onkeydown="if(event.key==='Enter')confirmNoteTab(${qid(item.itemId)})"/><button class="note-ok" onclick="confirmNoteTab(${qid(item.itemId)})">OK</button></div>`
-            :`<div class="note-trigger" onclick="startNoteTab(${qid(item.itemId)})">${item.note?`<span class="note-pill">📝 ${item.note}</span>`:`<span class="note-empty" style="border:1.5px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.55);border-radius:7px;padding:3px 10px;font-size:.72rem">+ Especificación</span>`}</div>`}
+            ?`<div class="note-edit-row" style="flex:1;min-width:0"><input class="note-input" id="note-input-${item.itemId}" value="${esc(item.note)}" placeholder="Ej: sin salsa…" oninput="setNote(${qid(item.itemId)},this.value)" onkeydown="if(event.key==='Enter')confirmNoteTab(${qid(item.itemId)})"/><button class="note-ok" onclick="confirmNoteTab(${qid(item.itemId)})">OK</button></div>`
+            :`<div class="note-trigger" onclick="startNoteTab(${qid(item.itemId)})">${item.note?`<span class="note-pill">📝 ${esc(item.note)}</span>`:`<span class="note-empty" style="border:1.5px dashed rgba(255,255,255,.3);color:rgba(255,255,255,.55);border-radius:7px;padding:3px 10px;font-size:.72rem">+ Especificación</span>`}</div>`}
         </div>
       </div>`;
     }).join('');
@@ -2360,8 +2315,8 @@ function renderSheet(){
           ✏️ ${isCustom?(descPct?`−${descPct}% · ${item.ingrPct}% ingr.`:`Personalizado`):'Descuento / ajuste'}
         </button>
         ${editingNoteId===item.itemId
-          ?`<div class="note-edit-row" style="flex:1;min-width:0"><input class="note-input" id="note-input-${item.itemId}" value="${item.note}" placeholder="Ej: sin salsa…" oninput="setNote(${qid(item.itemId)},this.value)" onkeydown="if(event.key==='Enter')confirmNote(${qid(item.itemId)})"/><button class="note-ok" onclick="confirmNote(${qid(item.itemId)})">OK</button></div>`
-          :`<div class="note-trigger" onclick="startNote(${qid(item.itemId)})">${item.note?`<span class="note-pill">📝 ${item.note}</span>`:`<span class="note-empty">+ Especificación</span>`}</div>`}
+          ?`<div class="note-edit-row" style="flex:1;min-width:0"><input class="note-input" id="note-input-${item.itemId}" value="${esc(item.note)}" placeholder="Ej: sin salsa…" oninput="setNote(${qid(item.itemId)},this.value)" onkeydown="if(event.key==='Enter')confirmNote(${qid(item.itemId)})"/><button class="note-ok" onclick="confirmNote(${qid(item.itemId)})">OK</button></div>`
+          :`<div class="note-trigger" onclick="startNote(${qid(item.itemId)})">${item.note?`<span class="note-pill">📝 ${esc(item.note)}</span>`:`<span class="note-empty">+ Especificación</span>`}</div>`}
       </div>
     </div>`;
   }).join('');
@@ -2409,7 +2364,7 @@ function openBill(orderId){
         <div><div class="bill-item-name">${i.name}</div><div class="bill-item-qty">${fmt(i.price)} × ${i.qty}</div></div>
         <div class="bill-item-total">${fmt(i.price*i.qty)}</div>
       </div>
-      ${i.note?`<div class="bill-item-note">📝 ${i.note}</div>`:''}
+      ${i.note?`<div class="bill-item-note">📝 ${esc(i.note)}</div>`:''}
     </div>`).join('')+`
     <div class="bill-totals">
       <div class="bill-grand-row">
@@ -2521,12 +2476,13 @@ function confirmDeudorAndPay(){
 function finalizePago(method, deudorName){
   const o=orders.find(x=>String(x.id)===String(billOrderId));
   if(!o){
-    alert('⚠️ No se encontró el pedido.\nBuscando ID: '+billOrderId+'\nIDs disponibles: '+orders.map(x=>x.id).join(', '));
+    console.error('Pago: pedido no encontrado',billOrderId);
+    alert('No se encontró el pedido. Recarga la página e inténtalo de nuevo.');
     return;
   }
   o.status=method==='credito'?'credito':'paid';
   o.payMethod=method;
-  o.closedAt=now();
+  o.closedAt=now(); o.closedTs=Date.now();
   if(deudorName) o.deudorName=deudorName;
   if(method==='credito') o.abonos=[];
   if(o.tableId) tableStates[o.tableId]={status:'free'};
@@ -2544,7 +2500,7 @@ function finalizePagoMixto(met1, monto1, met2, monto2, deudorName){
   o.status = met2==='credito' ? 'mixto-credito' : 'paid';
   o.payMethod = 'mixto';
   o.pagos = [{method:met1, amount:monto1}, {method:met2, amount:monto2}];
-  o.closedAt = now();
+  o.closedAt = now(); o.closedTs = Date.now();
   if(deudorName){ o.deudorName=deudorName; o.abonos=[]; }
   if(o.tableId) tableStates[o.tableId]={status:'free'};
   closeBill();
@@ -2558,21 +2514,8 @@ function finalizePagoMixto(met1, monto1, met2, monto2, deudorName){
 let finPeriodo = 'siempre';
 const FIN_PERIODOS = {hoy:'Hoy',semana:'Esta semana',mes:'Este mes','7dias':'Últimos 7 días','30dias':'Últimos 30 días','90dias':'Últimos 90 días',siempre:'Desde siempre'};
 
-function finFechaOk(fechaStr){
-  if(finPeriodo === 'siempre') return true;
-  if(!fechaStr) return false;
-  const p = fechaStr.match(/(\d+)\/(\d+)\/(\d+)/);
-  if(!p) return false;
-  const fd = new Date(p[3], p[2]-1, p[1]);
-  const ahora = new Date();
-  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
-  if(finPeriodo==='hoy')    return fd >= hoy;
-  if(finPeriodo==='semana'){ const lu=new Date(hoy); lu.setDate(hoy.getDate()-((hoy.getDay()+6)%7)); return fd>=lu; }
-  if(finPeriodo==='mes')    return fd >= new Date(ahora.getFullYear(), ahora.getMonth(), 1);
-  if(finPeriodo==='7dias')  return fd >= new Date(ahora - 7*864e5);
-  if(finPeriodo==='30dias') return fd >= new Date(ahora - 30*864e5);
-  if(finPeriodo==='90dias') return fd >= new Date(ahora - 90*864e5);
-  return true;
+function finFechaOk(fechaStr,ts){
+  return tsEnPeriodo(typeof ts==='number'?ts:parseFechaStr(fechaStr), finPeriodo);
 }
 
 function renderFinanzas(){
@@ -2580,7 +2523,7 @@ function renderFinanzas(){
   if(!el) return;
   if(currentRole === 'empleado'){ renderFinanzasEmpleado(el); return; }
 
-  const closed = orders.filter(o => isClosed(o) && finFechaOk(o.closedAt));
+  const closed = orders.filter(o => isClosed(o) && finFechaOk(o.closedAt,o.closedTs));
 
   // ── Ingresos por método ────────────────────────────────────────────────────
   let inEfectivo = 0, inNequi = 0;
@@ -2598,14 +2541,14 @@ function renderFinanzas(){
   // Abonos recibidos en el período
   orders.filter(o => isClosed(o)).forEach(o => {
     (Array.isArray(o.abonos) ? o.abonos : Object.values(o.abonos||{})).forEach(a => {
-      if(!finFechaOk(a.fecha)) return;
+      if(!finFechaOk(a.fecha,a.ts)) return;
       if(a.payMethod === 'efectivo') inEfectivo += a.amount;
       else if(a.payMethod === 'nequi') inNequi += a.amount;
     });
   });
 
   // ── Gastos por método ──────────────────────────────────────────────────────
-  const gastosP = gastos.filter(g => finFechaOk(g.fecha));
+  const gastosP = gastos.filter(g => finFechaOk(g.fecha,g.ts));
   const gastEfectivo = gastosP.filter(g => (g.metodo||'efectivo') === 'efectivo').reduce((s,g) => s+g.monto, 0);
   const gastNequi   = gastosP.filter(g => g.metodo === 'nequi').reduce((s,g) => s+g.monto, 0);
 
@@ -2635,11 +2578,11 @@ function renderFinanzas(){
 
   // ── Deudores detalle ──────────────────────────────────────────────────────
   const deudoresHTML = Object.entries(deudoresMap)
-    .map(([n,d])=>{ const pend=d.total-d.abonado; return pend>0?`<div class="fin-deudor-row"><div><div class="fin-deudor-name">${n}</div><div class="fin-deudor-must" style="color:rgba(255,200,200,.9)">Debe: ${fmt(pend)}</div></div><div style="font-family:'Bebas Neue';font-size:1.1rem;color:#e74c3c">${fmt(pend)}</div></div>`:''})
+    .map(([n,d])=>{ const pend=d.total-d.abonado; return pend>0?`<div class="fin-deudor-row"><div><div class="fin-deudor-name">${esc(n)}</div><div class="fin-deudor-must" style="color:rgba(255,200,200,.9)">Debe: ${fmt(pend)}</div></div><div style="font-family:'Bebas Neue';font-size:1.1rem;color:#e74c3c">${fmt(pend)}</div></div>`:''})
     .join('') || '<div style="color:#ccc;font-size:.8rem;text-align:center;padding:8px">Sin deudores activos</div>';
 
   const prestHTML = prestamistas.filter(p=>saldoPendiente(p)>0)
-    .map(p=>`<div class="fin-deudor-row"><div><div class="fin-deudor-name">${p.nombre}</div><div class="fin-deudor-must">Pendiente: ${fmt(saldoPendiente(p))}</div></div><div style="font-family:'Bebas Neue';font-size:1.1rem;color:#e67e22">${fmt(saldoPendiente(p))}</div></div>`)
+    .map(p=>`<div class="fin-deudor-row"><div><div class="fin-deudor-name">${esc(p.nombre)}</div><div class="fin-deudor-must">Pendiente: ${fmt(saldoPendiente(p))}</div></div><div style="font-family:'Bebas Neue';font-size:1.1rem;color:#e67e22">${fmt(saldoPendiente(p))}</div></div>`)
     .join('') || '<div style="color:#ccc;font-size:.8rem;text-align:center;padding:8px">Sin deudas del negocio</div>';
 
   el.innerHTML = `<div class="fin-wrap">
@@ -2752,20 +2695,6 @@ const MENU_TO_INGR = {
   97: {id:'b8'}, // Jugo Hit
 };
 
-// Promociones: combos formados por varios platos
-const PROMO_COMBOS = {
-  100: [{id:'s3', variante:'Gratín'},   {id:'s3', variante:'Gratín'}],
-  101: [{id:'s1', variante:'Costeño'}, {id:'s1', variante:'Costeño'}],
-};
-function ingredientesPlato(id, variante){
-  const base = JSON.parse(JSON.stringify(INGREDIENTES_PLATOS[id]||[]));
-  if(variante==='Gratín'||variante==='Gratin'){
-    const q = base.find(i=>i.n==='Queso mozzarella');
-    if(q) q.q+=30; else base.push({n:'Queso mozzarella',q:50,u:'g'});
-  }
-  return base;
-}
-
 // Ingredientes por plato (igual que la app de inventario)
 const INGREDIENTES_PLATOS = {
   h1: [{n:'Carne Zenú',q:1,u:'un'},{n:'Pan de hamburguesa',q:1,u:'un'},{n:'Queso mozzarella',q:30,u:'g'}],
@@ -2856,7 +2785,8 @@ function savePreciosIngr(){
 }
 
 // Devuelve los ingredientes de un ítem del pedido (waiterio itemId)
-function getIngredientesDeItem(itemId){
+function getIngredientesDeItem(itemId, item){
+  if(item && item._isAdicion) return [{n:item._ingrNombre,q:item._ingrCantidad,u:item._ingrUnidad}];
   if(typeof itemId==='string' && itemId.startsWith('adicion_')) return [];
 
   let baseId = itemId;
@@ -2874,12 +2804,6 @@ function getIngredientesDeItem(itemId){
     }
   }
 
-  const combo = PROMO_COMBOS[baseId];
-  if(combo){
-    let all = [];
-    combo.forEach(c => { all = all.concat(ingredientesPlato(c.id, c.variante)); });
-    return all;
-  }
   const map=MENU_TO_INGR[baseId]; if(!map) return [];
   let base=JSON.parse(JSON.stringify(INGREDIENTES_PLATOS[map.id]||[]));
 
@@ -2931,7 +2855,7 @@ function costoPedido(o){
   let total=0;
   o.items.forEach(item=>{
     const pct=(item.ingrPct!=null?item.ingrPct:100)/100;
-    const ingrs=getIngredientesDeItem(item.itemId);
+    const ingrs=getIngredientesDeItem(item.itemId,item);
     ingrs.forEach(i=>{ total+=costoIngrediente(i)*pct*item.qty; });
   });
   return total;
@@ -2943,7 +2867,7 @@ function consolidarIngredientes(ordersList){
   ordersList.forEach(o=>{
     o.items.forEach(item=>{
       const pct=(item.ingrPct!=null?item.ingrPct:100)/100;
-      const ingrs=getIngredientesDeItem(item.itemId);
+      const ingrs=getIngredientesDeItem(item.itemId,item);
       ingrs.forEach(i=>{
         const key=i.n+'|'+i.u;
         if(!map[key]) map[key]={n:i.n,u:i.u,q:0,costo:0};
@@ -2991,24 +2915,7 @@ function renderCostos(){
   const totalVentas=paidOrders.filter(o=>isClosed(o)).reduce((s,o)=>s+totalOf(o),0);
   const totalCostoIngr=paidOrders.reduce((s,o)=>s+costoPedido(o),0);
   // Gastos del mismo período
-  const ahora2=new Date();
-  const hoy2=new Date(ahora2.getFullYear(),ahora2.getMonth(),ahora2.getDate());
-  const ayer2=new Date(hoy2); ayer2.setDate(hoy2.getDate()-1);
-  const lunes2=new Date(hoy2); lunes2.setDate(hoy2.getDate()-((hoy2.getDay()+6)%7));
-  const primerMes2=new Date(ahora2.getFullYear(),ahora2.getMonth(),1);
-  const gastosPeriodo=gastos.filter(g=>{
-    const p=g.fecha?g.fecha.match(/(\d+)\/(\d+)\/(\d+)/):null;
-    if(!p) return false;
-    const fd=new Date(p[3],p[2]-1,p[1]);
-    if(costoPeriodo==='hoy')    return fd>=hoy2;
-    if(costoPeriodo==='ayer')   return fd>=ayer2&&fd<hoy2;
-    if(costoPeriodo==='semana') return fd>=lunes2;
-    if(costoPeriodo==='mes')    return fd>=primerMes2;
-    if(costoPeriodo==='7dias')  return fd>=new Date(ahora2-7*864e5);
-    if(costoPeriodo==='30dias') return fd>=new Date(ahora2-30*864e5);
-    if(costoPeriodo==='90dias') return fd>=new Date(ahora2-90*864e5);
-    return true;
-  });
+  const gastosPeriodo=gastos.filter(g=>tsEnPeriodo(fechaTsOf(g),costoPeriodo));
   const totalGastos=gastosPeriodo.reduce((s,g)=>s+g.monto,0);
   const totalCosto=totalGastos;
   const ganancia=totalVentas-totalGastos;
@@ -3085,7 +2992,7 @@ function renderCostos(){
         const pct=(item.ingrPct!=null?item.ingrPct:100)/100;
         if(!platoMap[item.itemId]) platoMap[item.itemId]={name:item.name,qty:0,costoUnit:0,costoTotal:0};
         platoMap[item.itemId].qty+=item.qty;
-        const ingrs=getIngredientesDeItem(item.itemId);
+        const ingrs=getIngredientesDeItem(item.itemId,item);
         const cu=ingrs.reduce((s,i)=>s+costoIngrediente(i),0)*pct;
         platoMap[item.itemId].costoUnit=cu;
         platoMap[item.itemId].costoTotal+=cu*item.qty;
@@ -3146,8 +3053,8 @@ function renderPrestamistas(){
     return `<div class="prest-card${esSaldado?' saldado':''}">
       <div class="prest-header" onclick="togglePrestBody(${p.id})">
         <div>
-          <div class="prest-nombre">${p.nombre}</div>
-          <div class="prest-meta">Desde ${p.createdAt}${p.nota?` · ${p.nota}`:''}</div>
+          <div class="prest-nombre">${esc(p.nombre)}</div>
+          <div class="prest-meta">Desde ${p.createdAt}${p.nota?` · ${esc(p.nota)}`:''}</div>
         </div>
         <div class="prest-deuda-col">
           ${!esSaldado?`<div class="prest-deuda-original">${fmt(p.montoOriginal)}</div>`:''}
@@ -3212,11 +3119,11 @@ function confirmarPrestamista(){
   if(monto<=0){document.getElementById('prest-monto-input').focus();return;}
   if(prestEditId){
     const p=prestamistas.find(x=>x.id===prestEditId);
-    if(p){p.nombre=nombre;p.montoOriginal=monto;p.nota=nota;}
+    if(p){p.nombre=nombre;p.montoOriginal=monto;p.nota=nota;savePrest(p);}
   } else {
-    prestamistas.push({id:Date.now(),nombre,montoOriginal:monto,abonos:[],nota,createdAt:now().split(',')[0].trim()});
+    const np={id:Date.now(),nombre,montoOriginal:monto,abonos:[],nota,createdAt:now().split(',')[0].trim()};
+    prestamistas.push(np); savePrest(np);
   }
-  saveData();
   closePrestModal();
   renderPrestamistas();
 }
@@ -3256,8 +3163,8 @@ function confirmarPAbono(){
   if(!p)return;
   const saldo=saldoPendiente(p);
   const abono=Math.min(monto,saldo);
-  p.abonos.push({fecha:now().split(',')[0].trim(),monto:abono,metodo:pAbonoMet});
-  saveData();
+  p.abonos.push({fecha:now().split(',')[0].trim(),ts:Date.now(),monto:abono,metodo:pAbonoMet});
+  savePrest(p);
   closePAbonoModal();
   renderPrestamistas();
   // re-abrir body
@@ -3269,15 +3176,15 @@ function pagarTotalPrest(id){
   if(!p)return;
   const saldo=saldoPendiente(p);
   if(saldo<=0)return;
-  p.abonos.push({fecha:now().split(',')[0].trim(),monto:saldo,metodo:'efectivo'});
-  saveData();
+  p.abonos.push({fecha:now().split(',')[0].trim(),ts:Date.now(),monto:saldo,metodo:'efectivo'});
+  savePrest(p);
   renderPrestamistas();
 }
 
 function eliminarPrestamista(id){
   if(!confirm('¿Eliminar este préstamista? Esta acción no se puede deshacer.'))return;
   prestamistas=prestamistas.filter(x=>x.id!==id);
-  saveData();
+  deletePrest(id);
   renderPrestamistas();
 }
 
@@ -3289,26 +3196,7 @@ function renderGastos(){
   const el=document.getElementById('view-gastos');
   if(!el) return;
 
-  // Filtrar por período reutilizando filtrarPorPeriodo (usa closedAt, pero gastos usan fecha)
-  const ahora=new Date();
-  const hoy=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate());
-  const ayer=new Date(hoy); ayer.setDate(hoy.getDate()-1);
-  const lunes=new Date(hoy); lunes.setDate(hoy.getDate()-((hoy.getDay()+6)%7));
-  const primerDiaMes=new Date(ahora.getFullYear(),ahora.getMonth(),1);
-
-  const gastosFiltrados=gastos.filter(g=>{
-    const partes=g.fecha ? g.fecha.match(/(\d+)\/(\d+)\/(\d+)/) : null;
-    if(!partes) return gastoPeriodo==='hoy'?false:true;
-    const fd=new Date(partes[3],partes[2]-1,partes[1]);
-    if(gastoPeriodo==='hoy')    return fd>=hoy;
-    if(gastoPeriodo==='ayer')   return fd>=ayer&&fd<hoy;
-    if(gastoPeriodo==='semana') return fd>=lunes;
-    if(gastoPeriodo==='mes')    return fd>=primerDiaMes;
-    if(gastoPeriodo==='7dias')  return fd>=new Date(ahora-7*864e5);
-    if(gastoPeriodo==='30dias') return fd>=new Date(ahora-30*864e5);
-    if(gastoPeriodo==='90dias') return fd>=new Date(ahora-90*864e5);
-    return true;
-  }).sort((a,b)=>b.id-a.id);
+  const gastosFiltrados=gastos.filter(g=>tsEnPeriodo(fechaTsOf(g),gastoPeriodo)).sort((a,b)=>b.id-a.id);
 
   const totalEfectivo=gastosFiltrados.filter(g=>g.metodo==='efectivo').reduce((s,g)=>s+g.monto,0);
   const totalNequi=gastosFiltrados.filter(g=>g.metodo==='nequi').reduce((s,g)=>s+g.monto,0);
@@ -3346,8 +3234,8 @@ function renderGastos(){
       : 'linear-gradient(135deg,#1a5c2e,#27ae60)'; // efectivo default
     return `<div class="gasto-card" style="background:${gBg}">
       <div class="gasto-info">
-        <div class="gasto-concepto">${g.concepto}</div>
-        ${g.nota?`<div class="gasto-meta">${g.nota}</div>`:''}
+        <div class="gasto-concepto">${esc(g.concepto)}</div>
+        ${g.nota?`<div class="gasto-meta">${esc(g.nota)}</div>`:''}
         <div class="gasto-meta">${g.fecha}</div>
         <span class="gasto-metodo" style="background:${st.bg};color:${st.color}">${st.label}</span>
       </div>
@@ -3399,15 +3287,15 @@ function confirmarGasto(){
   if(monto<=0){document.getElementById('gasto-monto-input').focus();return;}
   if(!gastoMet){alert('Selecciona una forma de pago');return;}
   const fecha=now().split(',')[0].trim();
-  gastos.push({id:Date.now(),concepto,monto,metodo:gastoMet,nota,fecha});
-  saveData();
+  const ng={id:Date.now(),ts:Date.now(),concepto,monto,metodo:gastoMet,nota,fecha};
+  gastos.push(ng); saveGasto(ng);
   closeGastoModal();
   renderGastos();
 }
 function eliminarGasto(id){
   if(!confirm('¿Eliminar este gasto?')) return;
   gastos=gastos.filter(g=>g.id!==id);
-  saveData();
+  deleteGasto(id);
   renderGastos();
 }
 
@@ -3449,11 +3337,11 @@ function filtrarAdicionIngr(q){
   const items = [...filtrados.slice(0,10)];
 
   lista.innerHTML = items.map(i=>`
-    <div class="adicion-ingr-item" onclick="seleccionarAdicionIngr('${i.nombre}','${i.unidad}')">
-      ${i.nombre} <span style="color:#aaa;font-size:.7rem">(${i.unidad})</span>
+    <div class="adicion-ingr-item" data-n="${esc(i.nombre)}" data-u="${esc(i.unidad)}" onclick="seleccionarAdicionIngr(this.dataset.n,this.dataset.u)">
+      ${esc(i.nombre)} <span style="color:#aaa;font-size:.7rem">(${i.unidad})</span>
     </div>`).join('') +
-    `<div class="adicion-ingr-item" onclick="seleccionarAdicionIngr('${q.trim()}','un')" style="color:#2980b9;border-top:1px solid #eee">
-      ➕ Agregar "<b>${q.trim()}</b>" manualmente
+    `<div class="adicion-ingr-item" data-n="${esc(q.trim())}" data-u="un" onclick="seleccionarAdicionIngr(this.dataset.n,this.dataset.u)" style="color:#2980b9;border-top:1px solid #eee">
+      ➕ Agregar "<b>${esc(q.trim())}</b>" manualmente
     </div>`;
 
   lista.style.display = 'block';
@@ -3530,6 +3418,7 @@ function confirmarAdicion(){
   if(precioV<=0){ document.getElementById('adicion-precio-venta').focus(); return; }
 
   const nombre = _adicionIngrSeleccionado.nombre;
+  if(!preciosIngr[nombre] && !confirm('"'+nombre+'" no tiene precio de costo registrado y no sumará en Costos. ¿Agregar de todos modos?')) return;
   const qLabel = unidad==='un' ? `×${cantidad}` : `${cantidad}${unidad}`;
   const itemId = 'adicion_'+Date.now();
 
@@ -3577,7 +3466,7 @@ function exportarHistorialPDF(){
   const resumen = Object.values(map).sort((a,b)=>b.qty-a.qty);
 
   // Lista de pedidos
-  const listaPedidos = paid.slice().sort((a,b)=>(b.closedAt||'').localeCompare(a.closedAt||''));
+  const listaPedidos = paid.slice().sort((a,b)=>(closedTsOf(b)||0)-(closedTsOf(a)||0));
 
   const fmtP = n=>`$${n.toLocaleString('es-CO')}`;
   const fechaImpresion = new Date().toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -3640,7 +3529,7 @@ function exportarHistorialPDF(){
       <td>${o.closedAt||'-'}</td>
       <td>${o.tableId?`Mesa ${o.tableId}`:'-'}</td>
       <td style="font-size:11px;color:#555">${items}</td>
-      <td><span class="badge ${metodo}">${label}</span>${o.deudorName?`<br><span style="font-size:10px;color:#8e44ad">${o.deudorName}</span>`:''}</td>
+      <td><span class="badge ${metodo}">${label}</span>${o.deudorName?`<br><span style="font-size:10px;color:#8e44ad">${esc(o.deudorName)}</span>`:''}</td>
       <td class="num">${fmtP(totalOf(o))}</td>
     </tr>`;
   }).join('')}
